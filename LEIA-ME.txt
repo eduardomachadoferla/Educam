@@ -1,0 +1,91 @@
+EDUCAM 2.0 | Central de monitoramento local
+========================================
+
+INSTALAÇÃO
+1. Feche a versão 1.0 e extraia este ZIP inteiro em uma pasta nova.
+2. Execute INICIAR.bat. A primeira vez instala imageio-ffmpeg para
+   obter o FFmpeg local. Python 3.12, OpenCV e Pillow continuam sendo utilizados.
+3. O cadastro da versão anterior é reutilizado em %LOCALAPPDATA%\EduCam.
+   Se não houver cadastro, a câmera EYEPLUS usa 192.168.1.77, porta 554,
+   usuário admin, senha em branco e caminho /0/av0.
+4. Não abra ao mesmo tempo a versão 1.0 ou muitas sessões no celular.
+   O equipamento e o Wi-Fi podem limitar a quantidade de streams.
+5. Alternativa no terminal do VS Code (na pasta extraída):
+   py -3.12 -m pip install -r requirements.txt
+   py -3.12 educam.py
+
+ATRASO DA IMAGEM
+- O modo Rápido usa FFmpeg separado, buffer reduzido e conserva somente
+  o último quadro recebido, sem acumular frames para desenhar.
+- Se ainda houver atraso, selecione Econômico: tenta /0/av1, e caso
+  indisponível recorre ao stream principal reduzido para 640x352.
+- Compatível usa o OpenCV com o caminho principal conhecido.
+- UDP experimental: pode melhorar a latência em redes estáveis,
+  mas pode gerar artefatos/perda; use Compatível se não conectar.
+- As grades de 4/9/16 usam o perfil econômico por padrão no modo Rápido.
+- A métrica quadro local mede o tempo desde a recepção no PC, não o
+  atraso total do sensor ou a diferença de relógios. Teste movendo a mão.
+- Não há garantia de baixa latência: firmware, Wi-Fi e encoder influenciam.
+
+GRAVAÇÃO CORRIGIDA
+- Gravar/Parar inicia e finaliza um MP4 com FFmpeg, a 15 FPS e sem áudio.
+- A gravação usa um arquivo aberto pelo Python, compatível com caminhos
+  Windows que possuem acentos. Gravação manual exclusivamente.
+- Aguarde a finalização. O evento "Gravação" e a biblioteca confirmam
+  um arquivo concluído; em caso de falha, o status inferior informa o erro.
+- Capturas JPEG e gravações ficam em %LOCALAPPDATA%\EduCam.
+- Na aba Gravações, filtre pelo nome da câmera ou data (AAAAMMDD).
+  Reproduza, navegue pela linha do tempo ou exporte início/fim em segundos.
+  O MP4 é fragmentado; players que não o suportarem podem ser diferentes.
+- O limite em GB é opcional: ao ativá-lo você autoriza exclusão
+  definitiva das gravações mais antigas; não inclui capturas ou arquivos
+  em gravação. Desativado por padrão.
+
+MONITORAMENTO
+- Grade 1/4/9/16. Cada dispositivo precisa estar cadastrado; selecione
+  a câmera pela lista ou clicando na imagem.
+- Descoberta ONVIF em rede local via WS-Discovery; nem toda câmera responde.
+  Adicionar por IP manualmente continua funcionando.
+- Controles PTZ por mouse, visão noturna via ONVIF: dependem do firmware.
+  A EYEPLUS da versão anterior recusou visão noturna (HTTP 400).
+  Não foi possível comprovar alteração de IR no equipamento real.
+- Monitoramento local de movimento; sensibilidade por sessão/câmera.
+- Seguir movimento: experimental, requer confirmação e PTZ funcional.
+  A câmera faz pulsos curtos usando o centro das alterações na imagem.
+  Não identifica pessoas ou animais; pode seguir cortina ou sombra.
+  Desativa se o comando falhar. Não use perto de obstáculos.
+- Movimento contínuo e mudança persistente: heurísticas, não detectam
+  automaticamente objetos abandonados ou pessoas paradas com precisão.
+- Mapa de calor local: acúmulo de movimento na sessão, não de pessoas.
+- Máscara de privacidade: oculta quarto esquerdo/direito ou quadro
+  inteiro na visualização, análise, capturas e gravações do EduCam.
+  Não altera o stream original nem o app da câmera. Não é zona de alarme.
+- Tema claro/escuro; botão minimizar mantém a captura local em execução.
+  Fechar a janela encerra streams e gravações.
+
+EVENTOS / MENSAGENS
+- Aba Eventos: filtro por data, câmera e evento. Resumo de hoje e TXT.
+- Telegram: informe o token do bot e chat ID. Inicie conversa com o bot
+  ou adicione-o a um chat autorizado.
+- WhatsApp: informe credenciais próprias da Cloud API (token, ID de
+  telefone, versão Graph e destinatário internacional). A operação usa
+  mensagens de texto e depende de permissões e janela de conversa
+  permitida pela conta. Consulte https://developers.facebook.com/
+- As notificações são opcionais, desativadas por padrão; só texto,
+  limite de 1 mensagem automática/minuto. Tokens não são salvos.
+- O modo DEMONSTRACAO.bat usa quatro fontes artificiais, sem câmera,
+  e não envia notificações nem exclui gravações.
+
+SEGURANÇA / ESCOPO
+- Não exponha RTSP/ONVIF à internet. A câmera EYEPLUS aceita senha vazia.
+  Use rede local protegida, preferencialmente isolada para IoT.
+- Nenhum reconhecimento, classificação de pessoas, animais ou veículos,
+  contagem de pessoas, gravação/captura automática, zonas de monitoramento,
+  cerca virtual, horário programado, alarme sonoro, zoom por scroll ou
+  movimentação por teclado foi implementado.
+- Busca e resumo funcionam por metadados/eventos de movimento, não
+  por identidade ou tipo de objeto. Nenhum monitoramento por tipo de pet.
+- Código-fonte e testes inclusos; não é um instalador comercial licenciado.
+- O aplicativo e suas funções ONVIF ainda devem ser testados no PC e
+  câmera reais; a gravação FFmpeg foi testada separadamente com vídeo
+  sintético. Não substitui um sistema de segurança profissional.
